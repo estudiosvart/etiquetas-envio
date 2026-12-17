@@ -107,6 +107,32 @@ body { font-family: Arial, Helvetica, sans-serif; color: #000; }
 .denso .campo.nombre b { font-size: calc(var(--u) * 4.6); }
 .denso .campo.correo b { font-size: calc(var(--u) * 3.1); }
 .denso .modelo p { font-size: calc(var(--u) * 4); padding: calc(var(--u) * 0.8) 0; }
+
+/* cuadrada (100 x 100 mm): datos arriba y, abajo, envío y modelo lado a lado */
+.cuadrada .etiqueta { padding: calc(var(--u) * 2.5); }
+.cuadrada .datos { aspect-ratio: auto; }
+.cuadrada .cabecera { grid-template-columns: calc(var(--u) * 19) 1fr; }
+.cuadrada .numero { padding: calc(var(--u) * 0.9) 0; }
+.cuadrada .numero b { font-size: calc(var(--u) * 8); }
+.cuadrada .numero.web b { font-size: calc(var(--u) * 5.4); }
+.cuadrada .remitente { padding: calc(var(--u) * 0.9) var(--aire); }
+.cuadrada .remitente b { font-size: calc(var(--u) * 3.6); }
+.cuadrada .remitente p { font-size: calc(var(--u) * 2.1); }
+.cuadrada .rotulo { font-size: calc(var(--u) * 1.9); margin-bottom: calc(var(--u) * 0.2); }
+.cuadrada .campo { padding: calc(var(--u) * 1) var(--aire); }
+.cuadrada .campo b { font-size: calc(var(--u) * 4); }
+.cuadrada .campo.nombre b { font-size: calc(var(--u) * 5); }
+.cuadrada .campo.correo b { font-size: calc(var(--u) * 3.2); }
+.cuadrada .pie { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1.7fr;
+                 border-top: var(--grueso) solid #000; margin-top: calc(var(--fino) * -1); }
+.cuadrada .pie .envio { border-top: none; margin-top: 0; min-height: 0;
+                        padding: calc(var(--u) * 1.2) var(--aire); border-right: var(--fino) solid #000; }
+.cuadrada .pie .envio b { font-size: calc(var(--u) * 4.2); }
+.cuadrada .pie .modelo { border-top: none; padding: calc(var(--u) * 1.2) var(--aire); }
+.cuadrada .modelo p { font-size: calc(var(--u) * 4); padding: calc(var(--u) * 0.6) 0; }
+.cuadrada .denso .campo b { font-size: calc(var(--u) * 3.5); }
+.cuadrada .denso .campo.nombre b { font-size: calc(var(--u) * 4.4); }
+.cuadrada .denso .modelo p { font-size: calc(var(--u) * 3.3); padding: calc(var(--u) * 0.4) 0; }
 """
 
 
@@ -123,15 +149,19 @@ def campo(rotulo: str, valor: object, clase: str = "") -> str:
     )
 
 
-def etiqueta(numero: int, pedido: dict, sin_remitente: bool = False, remitente: tuple = REMITENTE) -> str:
+def etiqueta(numero: int, pedido: dict, sin_remitente: bool = False, remitente: tuple = REMITENTE, cuadrada: bool = False) -> str:
     modelos = pedido.get("modelos") or []
     if isinstance(modelos, str):
         modelos = [modelos]
     lineas = "".join(f"<p>{texto(m)}</p>" for m in modelos)
-    cargado = len(modelos) >= 3 or len(str(pedido.get("direccion") or "")) > 45
+    # la cuadrada tiene menos alto: se achica antes
+    tope_modelos, tope_direccion = (2, 35) if cuadrada else (3, 45)
+    cargado = len(modelos) >= tope_modelos or len(str(pedido.get("direccion") or "")) > tope_direccion
     denso = " denso" if cargado else ""
     web = bool(pedido.get("pedido"))
     rotulo, valor = ("PEDIDO", texto(pedido["pedido"])) if web else ("N°", numero)
+    envio = f'<div class="envio"><span class="rotulo">ENVÍO</span><b>{texto(pedido.get("envio"))}</b></div>'
+    modelo = f'<div class="modelo"><span class="rotulo">MODELO</span>{lineas}</div>' if modelos else ""
     return f"""
 <section class="etiqueta{denso}"><div class="marco">
   <div class="datos">
@@ -147,22 +177,22 @@ def etiqueta(numero: int, pedido: dict, sin_remitente: bool = False, remitente: 
   {campo("COMUNA", pedido.get("comuna"))}
   {campo("DIRECCIÓN", pedido.get("direccion"))}
   {campo("CORREO", pedido.get("correo"), "correo")}
-  <div class="envio"><span class="rotulo">ENVÍO</span><b>{texto(pedido.get("envio"))}</b></div>
+  {'' if cuadrada else envio}
   </div>
-  {f'<div class="modelo"><span class="rotulo">MODELO</span>{lineas}</div>' if modelos else ''}
+  {f'<div class="pie">{envio}{modelo}</div>' if cuadrada else modelo}
 </div></section>"""
 
 
 def construir_html(
     pedidos: list, desde: int, ancho: float, alto: float, sin_remitente: bool = False,
-    remitente: tuple = REMITENTE,
+    remitente: tuple = REMITENTE, cuadrada: bool = False,
 ) -> str:
-    etiquetas = [etiqueta(desde + i, p, sin_remitente, remitente) for i, p in enumerate(pedidos)]
+    etiquetas = [etiqueta(desde + i, p, sin_remitente, remitente, cuadrada=cuadrada) for i, p in enumerate(pedidos)]
     css = CSS.replace("ANCHO", f"{ancho:g}").replace("ALTO", f"{alto:g}")
     return (
         '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         f"<title>Etiquetas de envío</title><style>{css}</style></head>"
-        f'<body>{"".join(etiquetas)}</body></html>'
+        f'<body class="{"cuadrada" if cuadrada else ""}">{"".join(etiquetas)}</body></html>'
     )
 
 
@@ -172,6 +202,8 @@ def main() -> int:
     parser.add_argument("--desde", type=int, default=1, help="número de la primera etiqueta")
     parser.add_argument("--ancho", type=float, default=ANCHO_MM, help="ancho de la etiqueta en mm")
     parser.add_argument("--alto", type=float, default=ALTO_MM, help="alto de la etiqueta en mm")
+    parser.add_argument("--cuadrada", action="store_true",
+                        help="etiqueta cuadrada de 100 x 100 mm (o del --ancho que pongas)")
     parser.add_argument("--sin-remitente", action="store_true",
                         help="sin el cuadro de N° y remitente: solo los datos del destinatario")
     parser.add_argument("--remitente", type=Path, help="JSON con nombre, rut y contacto del remitente")
@@ -179,6 +211,9 @@ def main() -> int:
     parser.add_argument("--salida", type=Path, default=SALIDA, help="carpeta de salida")
     args = parser.parse_args()
 
+    if args.cuadrada:
+        args.alto = args.ancho
+    cuadrada = args.cuadrada or args.ancho == args.alto
     pedidos = json.loads(args.json.read_text(encoding="utf-8"))
     if not isinstance(pedidos, list) or not pedidos:
         print("El JSON no trae pedidos.", file=sys.stderr)
@@ -196,11 +231,11 @@ def main() -> int:
         rango = "pedido-" + "-".join(str(p["pedido"]) for p in pedidos)
     else:
         rango = f"{args.desde}-{hasta}"
-    base = args.salida / f"etiquetas-{date.today().isoformat()}-{rango}"
+    base = args.salida / f"etiquetas-{date.today().isoformat()}-{rango}{'-cuadrada' if cuadrada else ''}"
     pagina = base.with_suffix(".html")
     pdf = base.with_suffix(".pdf")
     pagina.write_text(
-        construir_html(pedidos, args.desde, args.ancho, args.alto, args.sin_remitente, remitente),
+        construir_html(pedidos, args.desde, args.ancho, args.alto, args.sin_remitente, remitente, cuadrada=cuadrada),
         encoding="utf-8",
     )
 

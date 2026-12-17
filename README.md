@@ -1,8 +1,12 @@
 # Etiquetas de envío
 
-Script en Python que convierte una lista de pedidos en un PDF de etiquetas de envío para impresora térmica (rollo 100 × 150 mm, 4 × 6"). Una etiqueta por página, con remitente, destinatario, recuadro de envío y los productos del pedido.
+Script en Python que convierte una lista de pedidos en un PDF de etiquetas de envío para impresora térmica. Una etiqueta por página, con remitente, destinatario, recuadro de envío y los productos del pedido. Dos formatos:
 
-![Etiquetas de ejemplo](muestra.png)
+| Rectangular (100 × 150 mm, 4 × 6") | Cuadrada (100 × 100 mm, 4 × 4") |
+| --- | --- |
+| ![Etiqueta rectangular](muestra.png) | ![Etiqueta cuadrada](muestra-cuadrada.png) |
+
+La cuadrada lleva los mismos datos: arriba remitente y destinatario, y abajo el envío y los productos lado a lado.
 
 ## Uso
 
@@ -10,11 +14,18 @@ Script en Python que convierte una lista de pedidos en un PDF de etiquetas de en
 python3 etiquetas.py ejemplo.json --remitente remitente.json
 ```
 
-El PDF queda en `./etiquetas/`. Opciones:
+Cuadrada:
+
+```bash
+python3 etiquetas.py ejemplo.json --remitente remitente.json --cuadrada
+```
+
+El PDF queda en `./etiquetas/` (el de la cuadrada termina en `-cuadrada.pdf`). Opciones:
 
 | Opción | Para qué |
 | --- | --- |
 | `--remitente remitente.json` | Tus datos: nombre, RUT y contacto |
+| `--cuadrada` | Etiqueta cuadrada de 100 × 100 mm |
 | `--sin-remitente` | Solo los datos del destinatario |
 | `--desde 73` | Número de la primera etiqueta (si los pedidos no traen número) |
 | `--ancho 100 --alto 150` | Otro tamaño de rollo, en mm; todo escala solo |
@@ -28,7 +39,7 @@ El PDF queda en `./etiquetas/`. Opciones:
   "direccion": "...", "correo": "...", "envio": "Starken", "modelos": ["Talla 38 · Polera"]}]
 ```
 
-`pedido` y `envio` son opcionales. Sin `envio`, el recuadro queda en blanco para escribirlo a mano. Con 3 productos o más, o una dirección larga, la letra se achica sola para que nada se corte.
+`pedido` y `envio` son opcionales. Sin `envio`, el recuadro queda en blanco para escribirlo a mano. Con 3 productos o más (2 en la cuadrada), o una dirección larga, la letra se achica sola para que nada se corte.
 
 ## Con IA
 
