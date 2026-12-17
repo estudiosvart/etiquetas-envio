@@ -1,8 +1,4 @@
 [
-  {"pedido": "1001", "nombre": "Valentina Rojas", "rut": "12.345.678-5", "fono": "+56 9 8765 4321",
-   "comuna": "Ñuñoa", "direccion": "Av. Irarrázaval 1234, depto 56", "correo": "valentina@ejemplo.cl",
-   "modelos": ["Talla 38 · Polera algodón negra"]},
-  {"pedido": "1002", "nombre": "Matías González", "rut": "9.876.543-2", "fono": "+56 9 1122 3344",
-   "comuna": "Viña del Mar", "direccion": "Calle Valparaíso 890", "correo": "matias@ejemplo.cl",
-   "envio": "Starken", "modelos": ["Talla M · Polerón gris", "Talla L · Polerón azul", "Talla S · Gorro lana"]}
+  {"pedido": "1001", "nombre": "María Prueba González", "rut": "12.345.678-5", "fono": "+56 9 1234 5678", "comuna": "Springfield", "direccion": "Av. Siempre Viva 742", "correo": "maria.prueba@ejemplo.cl", "modelos": ["Talla M · Polerón rosado", "Talla S · Gorro de lana"]},
+  {"pedido": "1002", "nombre": "Matías González", "rut": "9.876.543-2", "fono": "+56 9 1122 3344", "comuna": "Viña del Mar", "direccion": "Calle Valparaíso 890", "correo": "matias@ejemplo.cl", "envio": "Starken", "modelos": ["Talla M · Polerón gris", "Talla L · Polerón azul", "Talla S · Gorro lana"]}
 ]

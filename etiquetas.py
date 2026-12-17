@@ -29,7 +29,7 @@ from datetime import date
 from pathlib import Path
 
 SALIDA = Path.cwd() / "etiquetas"
-REMITENTE = ("TU TIENDA SPA", "11.111.111-1", "+56 9 1234 5678 · HOLA@TUTIENDA.CL")
+REMITENTE = ("TIENDA SPRINGFIELD SPA", "11.111.111-1", "+56 9 0000 0742 · HOLA@EJEMPLO.CL")
 ANCHO_MM, ALTO_MM = 100, 150  # rollo térmico 4x6" (100 x 150 mm)
 CHROMES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
